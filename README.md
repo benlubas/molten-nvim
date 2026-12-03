@@ -197,6 +197,7 @@ variable, their values, and a brief description.
 | `g:molten_open_cmd`                           | (`nil`) \| Any command                                      | Defaults to `xdg-open` on Linux, `open` on Darwin, and `start` on Windows. But you can override it to whatever you want. The command is called like: `subprocess.run([open_cmd, filepath])` |
 | `g:molten_output_crop_border`                 | (`true`) \| `false`                                         | 'crops' the bottom border of the output window when it would otherwise just sit at the bottom of the screen |
 | `g:molten_output_show_exec_time`              | (`true`) \| `false`                                         | Shows the current amount of time since the cell has begun execution |
+| `g:molten_output_show_header`                 | (`true`) \| `false`                                         | Show the `Out[n]: ✓ Done 1.2s` line at the top of each output. When `false`, a cell with no output shows nothing; follow progress with the `MoltenCellStart`/`MoltenCellDone` events |
 | `g:molten_output_show_more`                   | `true` \| (`false`)                                         | When the window can't display the entire contents of the output buffer, shows the number of extra lines in the window footer (requires nvim 10.0+ and a window border) |
 | `g:molten_output_virt_lines`                  | `true` \| (`false`)                                         | Pad the main buffer with virtual lines so the floating window doesn't cover anything while it's open |
 | `g:molten_output_win_border`                  | (`{ "", "━", "", "" }`) \| any value for `border` in `:h nvim_open_win()`| Some border features will not work if you don't specify your border as a table. see border option of `:h nvim_open_win()` |
@@ -282,6 +283,10 @@ We provide some `User` autocommands (see `:help User`) for further customization
 - `MoltenDeinitPre`: runs right before `MoltenDeinit` de-initialization happens for a buffer
 - `MoltenDeinitPost`: runs right after `MoltenDeinit` de-initialization happens for a buffer
 - `MoltenKernelReady`: runs when a kernel is ready for the first time. `data` field has the `kernel_id`
+- `MoltenCellStart`: runs when a cell is sent to the kernel (it runs once the cells queued before it
+  are done). `data` has `kernel_id`, `buf`, and the cell's `start_line` and `end_line` (1-based)
+- `MoltenCellDone`: runs when a cell finishes. `data` has the same fields as `MoltenCellStart`, plus
+  `execution_count`, `success` (`false` when the cell raised an error) and `duration` (seconds)
 
 <details>
   <summary>Lua Usage</summary>
