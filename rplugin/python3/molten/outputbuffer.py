@@ -199,7 +199,8 @@ class OutputBuffer:
             )
 
     def build_output_text(self, shape, buf: int, virtual: bool) -> Tuple[List[str], int]:
-        lineno = 1  # we add a status line at the top in the end
+        show_header = self.options.output_show_header
+        lineno = 1 if show_header else 0  # we add a status line at the top in the end
         lines_str = ""
         # images are rendered with virtual lines by image.nvim
         virtual_lines = 0
@@ -242,7 +243,8 @@ class OutputBuffer:
         if self.options.image_provider == "snacks.nvim":
             lines.append("")
 
-        lines.insert(0, self._get_header_text(self.output))
+        if show_header:
+            lines.insert(0, self._get_header_text(self.output))
         return lines, len(lines) - 1 + virtual_lines
 
     def show_virtual_output(self, anchor: Position) -> None:
@@ -283,6 +285,8 @@ class OutputBuffer:
             win_height,
         )
         lines, _ = self.build_output_text(shape, anchor.bufno, True)
+        if not lines:  # no output yet, and no header (output_show_header = false)
+            return
 
         if len(lines) > self.options.virt_text_max_lines:
             lines = self.truncate_lines(lines, self.options.virt_text_max_lines)
@@ -355,6 +359,9 @@ class OutputBuffer:
             win_height,
         )
         lines, real_height = self.build_output_text(shape, self.display_buf.number, False)
+        if not lines:  # no output yet, and no header (output_show_header = false)
+            self.clear_float_win()
+            return
 
         # You can't append lines normally, there will be a blank line at the top
         self.display_buf[0] = lines[0]
