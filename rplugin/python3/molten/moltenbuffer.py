@@ -82,6 +82,16 @@ class MoltenKernel:
         self.nvim.api.exec_autocmds("User", opts)
         # self.nvim.command(f"doautocmd User {autocmd}")
 
+    def _cell_event_data(self, span: CodeCell) -> Dict:
+        """Data for the MoltenCellStart/MoltenCellDone events: where the cell is (1-based,
+        inclusive lines, as in :MoltenEvaluateRange) and which kernel runs it"""
+        return {
+            "kernel_id": self.kernel_id,
+            "buf": span.bufno,
+            "start_line": span.begin.lineno + 1,
+            "end_line": span.end.lineno + 1,
+        }
+
     def add_nvim_buffer(self, buffer: Buffer) -> None:
         self.buffers.append(buffer)
 
@@ -117,6 +127,7 @@ class MoltenKernel:
             self.nvim, self.canvas, self.extmark_namespace, self.options
         )
         self.queued_outputs.put(span)
+        self._doautocmd("MoltenCellStart", {"data": self._cell_event_data(span)})
 
         self.selected_cell = span
 
@@ -243,6 +254,13 @@ class MoltenKernel:
                 self.update_interface()
                 # Update the output status
                 self.output_statuses[self.current_output] = output.status
+
+                data = self._cell_event_data(self.current_output)
+                data["execution_count"] = output.execution_count
+                data["success"] = output.success
+                if output.start_time is not None:
+                    data["duration"] = (output.end_time - output.start_time).total_seconds()
+                self._doautocmd("MoltenCellDone", {"data": data})
 
         if self.options.output_show_exec_time or did_stuff:
             self.update_interface()

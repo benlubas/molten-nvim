@@ -282,6 +282,10 @@ We provide some `User` autocommands (see `:help User`) for further customization
 - `MoltenDeinitPre`: runs right before `MoltenDeinit` de-initialization happens for a buffer
 - `MoltenDeinitPost`: runs right after `MoltenDeinit` de-initialization happens for a buffer
 - `MoltenKernelReady`: runs when a kernel is ready for the first time. `data` field has the `kernel_id`
+- `MoltenCellStart`: runs when a cell is sent to the kernel (it runs once the cells queued before it
+  are done). `data` has `kernel_id`, `buf`, and the cell's `start_line` and `end_line` (1-based)
+- `MoltenCellDone`: runs when a cell finishes. `data` has the same fields as `MoltenCellStart`, plus
+  `execution_count`, `success` (`false` when the cell raised an error) and `duration` (seconds)
 
 <details>
   <summary>Lua Usage</summary>
