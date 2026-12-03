@@ -63,6 +63,10 @@ class JupyterRuntime:
             self.kernel_client.connection_file = (
                 f"{self.kernel_client.data_dir}/runtime/kernel-{self.kernel_manager.kernel_id}.json"
             )
+            # the runtime dir isn't created when jupyter is installed, it may not exist yet (#264)
+            os.makedirs(
+                os.path.dirname(self.kernel_client.connection_file), mode=0o700, exist_ok=True
+            )
             self.kernel_client.write_connection_file()
         else:
             kernel_file = kernel_name
