@@ -576,7 +576,9 @@ class Molten:
         self._initialize_if_necessary()
 
         self.nvim.options["operatorfunc"] = "MoltenOperatorfunc"
-        self.nvim.feedkeys("g@")
+        # insert ("i") g@ before keys that are already waiting in the typeahead (the motion
+        # when it's typed quickly or part of a mapping), and don't remap it ("n")
+        self.nvim.feedkeys("g@", "in")
 
     @pynvim.command("MoltenEvaluateLine", nargs="*", sync=True)  # type: ignore
     @nvimui  # type: ignore
